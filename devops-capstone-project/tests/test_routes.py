@@ -24,6 +24,7 @@ class TestAccountService(unittest.TestCase):
         db.session.query(Account).delete()
         db.session.commit()
         self.client = app.test_client()
+        self.client.environ_base["HTTP_X_FORWARDED_PROTO"] = "https"
 
     def tearDown(self):
         """Release the session after each test"""
@@ -128,6 +129,32 @@ class TestAccountService(unittest.TestCase):
         resp = self.client.get(BASE_URL)
         self.assertEqual(resp.status_code, status.HTTP_200_OK)
         self.assertEqual(resp.get_json(), [])
+
+    def test_security_headers(self):
+        """It should send the Talisman security headers"""
+        resp = self.client.get("/")
+        self.assertEqual(resp.status_code, status.HTTP_200_OK)
+        headers = {
+            "X-Frame-Options": "SAMEORIGIN",
+            "X-Content-Type-Options": "nosniff",
+            "Content-Security-Policy": "default-src 'self'; object-src 'none'",
+            "Referrer-Policy": "strict-origin-when-cross-origin",
+        }
+        for key, value in headers.items():
+            self.assertEqual(resp.headers.get(key), value)
+
+    def test_http_is_redirected_to_https(self):
+        """It should redirect plain HTTP requests to HTTPS"""
+        resp = app.test_client().get("/health")
+        self.assertEqual(resp.status_code, status.HTTP_302_FOUND)
+        self.assertTrue(resp.headers["Location"].startswith("https://"))
+
+    def test_cors_security(self):
+        """It should allow cross-origin requests"""
+        origin = "https://example.com"
+        resp = self.client.get("/", headers={"Origin": origin})
+        self.assertEqual(resp.status_code, status.HTTP_200_OK)
+        self.assertIn(resp.headers.get("Access-Control-Allow-Origin"), ("*", origin))
 
     def test_create_account(self):
         """It should create a new Account"""

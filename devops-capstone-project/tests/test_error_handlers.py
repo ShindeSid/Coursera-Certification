@@ -14,6 +14,7 @@ class TestErrorHandlers(unittest.TestCase):
     def setUp(self):
         """Runs before each test"""
         self.client = app.test_client()
+        self.client.environ_base["HTTP_X_FORWARDED_PROTO"] = "https"
 
     def _check(self, resp, code, error):
         """Common assertions for a JSON error response"""
