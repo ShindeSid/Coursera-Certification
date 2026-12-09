@@ -1,9 +1,19 @@
 """
 Accounts service routes
 """
-from flask import jsonify
+from flask import jsonify, make_response, request, abort
 from service import app
 from service.common import status
+from service.models import Account
+
+
+def check_content_type(media_type):
+    """Abort with 415 unless the request has the given Content-Type"""
+    content_type = request.headers.get("Content-Type")
+    if content_type and content_type.startswith(media_type):
+        return
+    app.logger.error("Invalid Content-Type: %s", content_type)
+    abort(status.HTTP_415_UNSUPPORTED_MEDIA_TYPE, f"Content-Type must be {media_type}")
 
 
 @app.route("/health")
@@ -23,3 +33,15 @@ def index():
         ),
         status.HTTP_200_OK,
     )
+
+
+@app.route("/accounts", methods=["POST"])
+def create_accounts():
+    """Create a new Account from the JSON body"""
+    app.logger.info("Request to create an Account")
+    check_content_type("application/json")
+    account = Account()
+    account.deserialize(request.get_json())
+    account.create()
+    location_url = f"/accounts/{account.id}"
+    return make_response(jsonify(account.serialize()), status.HTTP_201_CREATED, {"Location": location_url})

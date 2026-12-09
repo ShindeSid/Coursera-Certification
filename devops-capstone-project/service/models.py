@@ -1,13 +1,68 @@
 """
-Database setup shared by all models
+Account model and database setup
 """
+import logging
+from datetime import date
 from flask_sqlalchemy import SQLAlchemy
+
+logger = logging.getLogger("flask.app")
 
 db = SQLAlchemy()
 
 
 class DataValidationError(Exception):
     """Used for data validation errors when deserializing"""
+
+
+class Account(db.Model):
+    """A customer account"""
+
+    __tablename__ = "accounts"
+
+    id = db.Column(db.Integer, primary_key=True)
+    name = db.Column(db.String(64), nullable=False)
+    email = db.Column(db.String(64), nullable=False)
+    address = db.Column(db.String(256), nullable=False)
+    phone_number = db.Column(db.String(32), nullable=True)
+    date_joined = db.Column(db.Date(), nullable=False, default=date.today)
+
+    def __repr__(self):
+        return f"<Account {self.name} id=[{self.id}]>"
+
+    def create(self):
+        """Save the account to the database"""
+        logger.info("Creating %s", self.name)
+        db.session.add(self)
+        db.session.commit()
+
+    def serialize(self):
+        """Convert the account to a dictionary"""
+        return {
+            "id": self.id,
+            "name": self.name,
+            "email": self.email,
+            "address": self.address,
+            "phone_number": self.phone_number,
+            "date_joined": self.date_joined.isoformat(),
+        }
+
+    def deserialize(self, data):
+        """Fill the account from a dictionary
+
+        Raises DataValidationError when a required field is missing or malformed.
+        """
+        try:
+            self.name = data["name"]
+            self.email = data["email"]
+            self.address = data["address"]
+            self.phone_number = data.get("phone_number")
+            joined = data.get("date_joined")
+            self.date_joined = date.fromisoformat(joined) if joined else date.today()
+        except KeyError as error:
+            raise DataValidationError("Invalid Account: missing " + error.args[0]) from error
+        except (TypeError, AttributeError, ValueError) as error:
+            raise DataValidationError("Invalid Account: bad or malformed data") from error
+        return self
 
 
 def init_db(app):
