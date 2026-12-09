@@ -43,6 +43,32 @@ class TestAccountService(unittest.TestCase):
         data = resp.get_json()
         self.assertEqual(data["status"], "OK")
 
+    def _create_accounts(self, count):
+        """Create accounts through the API and return them"""
+        accounts = []
+        for _ in range(count):
+            account = AccountFactory()
+            resp = self.client.post(BASE_URL, json=account.serialize(), content_type="application/json")
+            self.assertEqual(resp.status_code, status.HTTP_201_CREATED, "Could not create test Account")
+            account.id = resp.get_json()["id"]
+            accounts.append(account)
+        return accounts
+
+    def test_read_account(self):
+        """It should read a single Account"""
+        account = self._create_accounts(1)[0]
+        resp = self.client.get(f"{BASE_URL}/{account.id}", content_type="application/json")
+        self.assertEqual(resp.status_code, status.HTTP_200_OK)
+        data = resp.get_json()
+        self.assertEqual(data["id"], account.id)
+        self.assertEqual(data["name"], account.name)
+        self.assertEqual(data["email"], account.email)
+
+    def test_read_account_not_found(self):
+        """It should return 404 for an Account that does not exist"""
+        resp = self.client.get(f"{BASE_URL}/0")
+        self.assertEqual(resp.status_code, status.HTTP_404_NOT_FOUND)
+
     def test_create_account(self):
         """It should create a new Account"""
         account = AccountFactory()

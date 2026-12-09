@@ -33,6 +33,18 @@ class TestAccountModel(unittest.TestCase):
         self.assertIsNotNone(account.id)
         self.assertEqual(len(Account.query.all()), 1)
 
+    def test_read_an_account(self):
+        """It should find an Account by id"""
+        account = AccountFactory()
+        account.create()
+        found = Account.find(account.id)
+        self.assertEqual(found.id, account.id)
+        self.assertEqual(found.name, account.name)
+
+    def test_find_missing_account(self):
+        """It should return None for an id that does not exist"""
+        self.assertIsNone(Account.find(0))
+
     def test_repr(self):
         """It should describe the account in its repr"""
         account = AccountFactory(name="Ada Lovelace")

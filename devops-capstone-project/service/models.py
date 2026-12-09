@@ -35,6 +35,12 @@ class Account(db.Model):
         db.session.add(self)
         db.session.commit()
 
+    @classmethod
+    def find(cls, account_id):
+        """Find an Account by its id, or return None"""
+        logger.info("Looking up account id %s", account_id)
+        return cls.query.get(account_id)
+
     def serialize(self):
         """Convert the account to a dictionary"""
         return {
