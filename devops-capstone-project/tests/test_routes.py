@@ -114,6 +114,21 @@ class TestAccountService(unittest.TestCase):
         resp = self.client.delete(f"{BASE_URL}/0")
         self.assertEqual(resp.status_code, status.HTTP_204_NO_CONTENT)
 
+    def test_list_accounts(self):
+        """It should list all Accounts"""
+        created = self._create_accounts(5)
+        resp = self.client.get(BASE_URL)
+        self.assertEqual(resp.status_code, status.HTTP_200_OK)
+        data = resp.get_json()
+        self.assertEqual(len(data), 5)
+        self.assertEqual({a["id"] for a in data}, {a.id for a in created})
+
+    def test_list_accounts_empty(self):
+        """It should return an empty list when there are no Accounts"""
+        resp = self.client.get(BASE_URL)
+        self.assertEqual(resp.status_code, status.HTTP_200_OK)
+        self.assertEqual(resp.get_json(), [])
+
     def test_create_account(self):
         """It should create a new Account"""
         account = AccountFactory()

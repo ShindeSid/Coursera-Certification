@@ -68,6 +68,13 @@ class TestAccountModel(unittest.TestCase):
         account.delete()
         self.assertEqual(len(Account.query.all()), 0)
 
+    def test_list_all_accounts(self):
+        """It should list all Accounts"""
+        self.assertEqual(Account.all(), [])
+        for _ in range(3):
+            AccountFactory().create()
+        self.assertEqual(len(Account.all()), 3)
+
     def test_repr(self):
         """It should describe the account in its repr"""
         account = AccountFactory(name="Ada Lovelace")

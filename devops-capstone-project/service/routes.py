@@ -35,6 +35,14 @@ def index():
     )
 
 
+@app.route("/accounts", methods=["GET"])
+def list_accounts():
+    """List all Accounts"""
+    app.logger.info("Request to list Accounts")
+    accounts = [account.serialize() for account in Account.all()]
+    return jsonify(accounts), status.HTTP_200_OK
+
+
 @app.route("/accounts", methods=["POST"])
 def create_accounts():
     """Create a new Account from the JSON body"""

@@ -49,6 +49,12 @@ class Account(db.Model):
         db.session.commit()
 
     @classmethod
+    def all(cls):
+        """Return every Account"""
+        logger.info("Listing all accounts")
+        return cls.query.all()
+
+    @classmethod
     def find(cls, account_id):
         """Find an Account by its id, or return None"""
         logger.info("Looking up account id %s", account_id)
