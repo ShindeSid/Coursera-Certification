@@ -45,6 +45,21 @@ class TestAccountModel(unittest.TestCase):
         """It should return None for an id that does not exist"""
         self.assertIsNone(Account.find(0))
 
+    def test_update_an_account(self):
+        """It should update an Account"""
+        account = AccountFactory()
+        account.create()
+        account.email = "updated@example.com"
+        account.update()
+        found = Account.find(account.id)
+        self.assertEqual(found.email, "updated@example.com")
+
+    def test_update_without_id(self):
+        """It should refuse to update an Account that was never saved"""
+        account = AccountFactory()
+        account.id = None
+        self.assertRaises(DataValidationError, account.update)
+
     def test_repr(self):
         """It should describe the account in its repr"""
         account = AccountFactory(name="Ada Lovelace")

@@ -69,6 +69,37 @@ class TestAccountService(unittest.TestCase):
         resp = self.client.get(f"{BASE_URL}/0")
         self.assertEqual(resp.status_code, status.HTTP_404_NOT_FOUND)
 
+    def test_update_account(self):
+        """It should update an existing Account"""
+        account = self._create_accounts(1)[0]
+        data = account.serialize()
+        data["name"] = "Updated Name"
+        data["phone_number"] = "555-0100"
+        resp = self.client.put(f"{BASE_URL}/{account.id}", json=data, content_type="application/json")
+        self.assertEqual(resp.status_code, status.HTTP_200_OK)
+        updated = resp.get_json()
+        self.assertEqual(updated["name"], "Updated Name")
+        self.assertEqual(updated["phone_number"], "555-0100")
+        self.assertEqual(updated["id"], account.id)
+
+    def test_update_account_not_found(self):
+        """It should return 404 when updating an Account that does not exist"""
+        data = AccountFactory().serialize()
+        resp = self.client.put(f"{BASE_URL}/0", json=data, content_type="application/json")
+        self.assertEqual(resp.status_code, status.HTTP_404_NOT_FOUND)
+
+    def test_update_account_bad_data(self):
+        """It should return 400 when the update data is invalid"""
+        account = self._create_accounts(1)[0]
+        resp = self.client.put(f"{BASE_URL}/{account.id}", json={"name": "No Email"}, content_type="application/json")
+        self.assertEqual(resp.status_code, status.HTTP_400_BAD_REQUEST)
+
+    def test_update_account_wrong_content_type(self):
+        """It should return 415 when the update is not JSON"""
+        account = self._create_accounts(1)[0]
+        resp = self.client.put(f"{BASE_URL}/{account.id}", data="hello", content_type="text/plain")
+        self.assertEqual(resp.status_code, status.HTTP_415_UNSUPPORTED_MEDIA_TYPE)
+
     def test_create_account(self):
         """It should create a new Account"""
         account = AccountFactory()
