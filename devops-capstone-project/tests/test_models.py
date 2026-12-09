@@ -60,6 +60,14 @@ class TestAccountModel(unittest.TestCase):
         account.id = None
         self.assertRaises(DataValidationError, account.update)
 
+    def test_delete_an_account(self):
+        """It should delete an Account"""
+        account = AccountFactory()
+        account.create()
+        self.assertEqual(len(Account.query.all()), 1)
+        account.delete()
+        self.assertEqual(len(Account.query.all()), 0)
+
     def test_repr(self):
         """It should describe the account in its repr"""
         account = AccountFactory(name="Ada Lovelace")

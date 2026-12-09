@@ -69,3 +69,13 @@ def update_accounts(account_id):
     account.id = account_id
     account.update()
     return jsonify(account.serialize()), status.HTTP_200_OK
+
+
+@app.route("/accounts/<int:account_id>", methods=["DELETE"])
+def delete_accounts(account_id):
+    """Delete an Account (idempotent: 204 even if it was already gone)"""
+    app.logger.info("Request to delete Account %s", account_id)
+    account = Account.find(account_id)
+    if account:
+        account.delete()
+    return "", status.HTTP_204_NO_CONTENT

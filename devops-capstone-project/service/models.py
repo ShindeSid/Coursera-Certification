@@ -42,6 +42,12 @@ class Account(db.Model):
             raise DataValidationError("Update called with empty ID field")
         db.session.commit()
 
+    def delete(self):
+        """Remove the account from the database"""
+        logger.info("Deleting %s", self.name)
+        db.session.delete(self)
+        db.session.commit()
+
     @classmethod
     def find(cls, account_id):
         """Find an Account by its id, or return None"""
