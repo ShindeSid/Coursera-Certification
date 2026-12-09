@@ -110,14 +110,6 @@ make clustertasks
 
 ---
 
-##  Author
-
-*   **Juan Carlos Reynoso Zúñiga** — *DevOps & Software Engineer*
-    *   [LinkedIn Profile](https://www.linkedin.com/in/jcreynosoz) 
-    *   [GitHub Profile](https://github.com/juandev-mx)
-
----
-
 ## 📄 License and Acknowledgments
 
 This project is built upon educational starter code provided by **IBM Corporation (2022)** under the instruction of John Rofrano (Senior Technical Staff Member at IBM Research).
