@@ -1,0 +1,77 @@
+apiVersion: tekton.dev/v1beta1
+kind: Task
+metadata:
+  name: cleanup
+spec:
+  workspaces:
+    - name: source
+  steps:
+    - name: remove
+      image: alpine:3
+      script: |
+        #!/bin/sh
+        set -e
+        rm -rf $(workspaces.source.path)/* $(workspaces.source.path)/.[!.]* || true
+---
+apiVersion: tekton.dev/v1beta1
+kind: Task
+metadata:
+  name: flake8
+spec:
+  workspaces:
+    - name: source
+  params:
+    - name: path
+      type: string
+      default: devops-capstone-project
+  steps:
+    - name: lint
+      image: python:3.9-slim
+      workingDir: $(workspaces.source.path)/$(params.path)
+      script: |
+        #!/bin/bash
+        set -e
+        python -m pip install --upgrade pip wheel
+        pip install -r requirements.txt
+        flake8 service tests --count --select=E9,F63,F7,F82 --show-source --statistics
+        flake8 service tests --count --max-complexity=10 --max-line-length=127 --statistics
+---
+apiVersion: tekton.dev/v1beta1
+kind: Task
+metadata:
+  name: nose
+spec:
+  workspaces:
+    - name: source
+  params:
+    - name: path
+      type: string
+      default: devops-capstone-project
+    - name: args
+      type: string
+      default: "-v"
+  sidecars:
+    - name: postgres
+      image: postgres:alpine
+      env:
+        - name: POSTGRES_DB
+          value: testdb
+        - name: POSTGRES_PASSWORD
+          value: pgs3cr3t
+  steps:
+    - name: nosetests
+      image: python:3.9-slim
+      workingDir: $(workspaces.source.path)/$(params.path)
+      env:
+        - name: DATABASE_URI
+          value: postgresql://postgres:pgs3cr3t@localhost:5432/testdb
+      script: |
+        #!/bin/bash
+        set -e
+        python -m pip install --upgrade pip wheel
+        pip install -r requirements.txt
+        for i in $(seq 1 30); do
+          python -c "import socket; socket.create_connection(('localhost', 5432), 1)" && break
+          sleep 1
+        done
+        nosetests $(params.args)
