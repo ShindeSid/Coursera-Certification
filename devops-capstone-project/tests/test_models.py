@@ -41,6 +41,15 @@ class TestAccountModel(unittest.TestCase):
         self.assertEqual(found.id, account.id)
         self.assertEqual(found.name, account.name)
 
+    def test_find_by_name(self):
+        """It should find Accounts by name"""
+        account = AccountFactory(name="Grace Hopper")
+        account.create()
+        AccountFactory(name="Someone Else").create()
+        found = Account.find_by_name("Grace Hopper").all()
+        self.assertEqual(len(found), 1)
+        self.assertEqual(found[0].id, account.id)
+
     def test_find_missing_account(self):
         """It should return None for an id that does not exist"""
         self.assertIsNone(Account.find(0))

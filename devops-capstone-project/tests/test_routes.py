@@ -35,7 +35,7 @@ class TestAccountService(unittest.TestCase):
         resp = self.client.get("/")
         self.assertEqual(resp.status_code, status.HTTP_200_OK)
         data = resp.get_json()
-        self.assertEqual(data["name"], "Accounts REST API Service")
+        self.assertEqual(data["name"], "Account REST API Service")
 
     def test_health(self):
         """It should be healthy"""

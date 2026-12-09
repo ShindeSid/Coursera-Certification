@@ -27,7 +27,7 @@ def index():
     """Root URL response"""
     return (
         jsonify(
-            name="Accounts REST API Service",
+            name="Account REST API Service",
             version="1.0",
             paths=dict(accounts="/accounts", health="/health"),
         ),
